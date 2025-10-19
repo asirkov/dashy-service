@@ -1,0 +1,46 @@
+networks:
+
+  dashynetwork:
+    name: dashynetwork
+    ipam:
+      config:
+        - subnet: 172.38.0.0/24
+
+services:
+
+  dashy:
+    image: ghcr.io/lissy93/dashy
+    container_name: dashy
+    env_file:
+      - ./dashy/.env
+    volumes:
+      - ./dashy/conf.yml:/app/user-data/conf.yml
+    ports:
+      - 7070:8080
+    restart: unless-stopped
+    networks:
+      dashynetwork:
+        ipv4_address: 172.38.0.2
+    labels:
+      - "com.centurylinklabs.watchtower.scope=dashy-service"
+    healthcheck:
+      test: ['CMD', 'node', '/app/services/healthcheck']
+      interval: 1m30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+
+
+  watchtower:
+    image: containrrr/watchtower:latest
+    container_name: dashy-watchtower
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+    command: >
+      --interval 300
+      --cleanup
+      --scope dashy-service
+    restart: always
+    networks:
+      dashynetwork:
+        ipv4_address: 172.38.0.3

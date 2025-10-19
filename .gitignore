@@ -1,0 +1,19 @@
+# Dashy 
+dashy/*
+dashy/conf.yml
+
+# Logs
+logs
+*.log
+
+# dotenv environment variable files
+.env
+.env.*
+!.env.example
+
+# Docker volumes
+volumes/
+
+# OS files
+.DS_Store
+Thumbs.db
